@@ -1,0 +1,895 @@
+/* ─────────────────────────────────────────────
+   A WORD FOUND YOU — Christmas edition
+   Loaded only when VITE_SANTA_EXPERIENCE=true: vite.config.ts links this
+   file from index.html and sets data-edition="christmas" on <html>.
+   index.css still applies underneath. Overrides of its classes are scoped
+   to [data-edition='christmas']; classes new here (gift, unwrap, xmas-bg…)
+   exist only in this edition. Keyframes are prefixed "xmas".
+   ───────────────────────────────────────────── */
+
+/* ── Tokens ──
+   Mirrors christmasColors in src/theme/tokens.ts — keep the two in sync. */
+:root[data-edition='christmas'] {
+  --xmas-red: #C8102E;
+  --xmas-red-deep: #A50D26;
+  --xmas-red-ink: #B30F29;
+  --xmas-green: #13683B;
+  --xmas-green-deep: #0C4A2A;
+  --xmas-gold: #E0A92E;
+  --xmas-gold-display: #A87508;
+  --xmas-gold-ink: #8A5F06;
+  --xmas-snow: #FDFAF5;
+  --xmas-card: #FFFEFB;
+  --xmas-frost: #9FB3C4;
+
+  /* Default accent before a word sets its own (theme/accents.ts) */
+  --accent: var(--xmas-red);
+  --accent-display: var(--xmas-red);
+  --accent-ink: var(--xmas-red-ink);
+
+  --star: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+
+  background-color: var(--xmas-snow);
+}
+
+:root[data-edition='christmas'] body {
+  background-color: var(--xmas-snow);
+}
+
+/* ── Background ───────────────────────────── */
+.xmas-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(62% 34% at 50% -6%, rgba(224, 169, 46, 0.2), transparent 70%),
+    radial-gradient(55% 40% at -8% 20%, rgba(200, 16, 46, 0.08), transparent 70%),
+    radial-gradient(60% 42% at 108% 86%, rgba(19, 104, 59, 0.09), transparent 70%),
+    var(--xmas-snow);
+}
+
+/* A soft star of light at the top of the page */
+.xmas-bg__star {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: min(460px, 120vw);
+  aspect-ratio: 1;
+  translate: -50% -56%;
+  background: radial-gradient(closest-side, rgba(255, 244, 214, 0.95), rgba(224, 169, 46, 0.16) 48%, transparent);
+  animation: xmasBreathe 6s ease-in-out infinite;
+}
+
+.xmas-bg__flake {
+  position: absolute;
+  top: -14px;
+  left: var(--x);
+  animation: xmasFall var(--dur) linear var(--delay) infinite;
+}
+
+.xmas-bg__flake > span {
+  display: block;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--xmas-frost) 0 34%, rgba(159, 179, 196, 0) 72%);
+  opacity: var(--o);
+  animation: xmasSway var(--sway-dur) ease-in-out var(--delay) infinite alternate;
+}
+
+/* Four-point gold sparkle (background and landing) */
+.twinkle {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  translate: -50% -50%;
+  fill: var(--xmas-gold);
+  overflow: visible;
+  animation: xmasTwinkle 2.8s ease-in-out var(--delay) infinite;
+}
+
+.xmas-bg__drifts {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(40px, 8vh, 96px);
+  filter: drop-shadow(0 -1px 2px rgba(120, 145, 165, 0.35));
+}
+
+.xmas-bg__drift--back {
+  fill: #ECF1F5;
+}
+
+.xmas-bg__drift--front {
+  fill: #FFFFFF;
+}
+
+/* ── Shared surfaces, in Christmas colours ── */
+[data-edition='christmas'] .brand-header--hero::before {
+  background: radial-gradient(closest-side, rgba(255, 236, 186, 0.6), rgba(224, 169, 46, 0.12) 55%, transparent);
+}
+
+[data-edition='christmas'] .landing__eyebrow,
+[data-edition='christmas'] .unwrap__eyebrow {
+  color: var(--xmas-red-ink);
+}
+
+[data-edition='christmas'] .cta__glow {
+  background: var(--xmas-red);
+}
+
+/* White on red: 5.9:1 → 7.8:1 across the gradient. Gold piping round the edge. */
+[data-edition='christmas'] .btn--primary {
+  background: linear-gradient(135deg, var(--xmas-red) 0%, var(--xmas-red-deep) 100%);
+  box-shadow:
+    0 10px 24px -8px rgba(165, 13, 38, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 0 0 1.5px rgba(242, 199, 102, 0.55);
+}
+
+[data-edition='christmas'] .btn:focus-visible,
+[data-edition='christmas'] .save-sheet__close:focus-visible {
+  outline-color: var(--xmas-red);
+}
+
+@media (hover: hover) {
+  [data-edition='christmas'] .btn--primary:not(:disabled):hover {
+    box-shadow:
+      0 14px 30px -8px rgba(165, 13, 38, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25),
+      inset 0 0 0 1.5px rgba(242, 199, 102, 0.75);
+  }
+
+  [data-edition='christmas'] .btn--secondary:hover {
+    color: var(--xmas-green);
+    box-shadow: inset 0 0 0 1.5px var(--xmas-green);
+  }
+
+  [data-edition='christmas'] .btn--ghost:hover {
+    color: var(--xmas-red-ink);
+  }
+}
+
+[data-edition='christmas'] .save-sheet__panel {
+  background: var(--xmas-snow);
+}
+
+[data-edition='christmas'] .save-sheet__message {
+  color: var(--xmas-green);
+}
+
+/* ── The gift box (GiftBox.tsx) ───────────────
+   One 200×200 grid; --gift is its rendered size. Ribbon, bow and lid
+   transforms use SVG user units (transform-box: view-box). */
+.gift {
+  position: relative;
+  width: var(--gift, 200px);
+  aspect-ratio: 1;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gift__body {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 92%;
+}
+
+.gift__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+}
+
+/* The card rises from inside the box: clipped at the box floor, open above */
+.gift__slot {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  top: calc(var(--gift, 200px) * -1.4);
+  bottom: 8%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.gift__band,
+.gift__loop,
+.gift__knot,
+.gift__tail {
+  transform-box: view-box;
+}
+
+.gift__light,
+.gift__seam {
+  opacity: 0;
+}
+
+/* Waiting: a gentle bob, an excited wobble now and then, a breathing bow */
+.gift--idle .gift__body {
+  animation:
+    xmasBob 3.2s ease-in-out infinite,
+    xmasWobble 5.6s 2.4s ease-in-out infinite;
+}
+
+.gift--idle .gift__bow {
+  transform-origin: 50% 33%;
+  animation: xmasBowBreathe 3.2s ease-in-out infinite;
+}
+
+.gift--jiggle .gift__body {
+  animation: xmasJiggle 0.32s ease-in-out;
+}
+
+/* Another gift: a fresh box drops in */
+.unwrap--repeat .gift__body {
+  animation: xmasDrop 0.6s var(--ease-spring) backwards;
+}
+
+/* 1 · Untie: the bow comes loose, the ribbon slides off */
+.gift--untie .gift__loop--left {
+  transform-origin: 100px 66px;
+  animation: xmasLoopLeft calc(0.62s * var(--speed, 1)) cubic-bezier(0.5, -0.3, 0.7, 1) forwards;
+}
+
+.gift--untie .gift__loop--right {
+  transform-origin: 100px 66px;
+  animation: xmasLoopRight calc(0.62s * var(--speed, 1)) cubic-bezier(0.5, -0.3, 0.7, 1) forwards;
+}
+
+.gift--untie .gift__knot {
+  transform-origin: 100px 65px;
+  animation: xmasKnot calc(0.5s * var(--speed, 1)) ease-in forwards;
+}
+
+.gift--untie .gift__tail--left {
+  transform-origin: 96px 69px;
+  animation: xmasTailLeft calc(0.5s * var(--speed, 1)) calc(0.06s * var(--speed, 1)) ease-in forwards;
+}
+
+.gift--untie .gift__tail--right {
+  transform-origin: 104px 69px;
+  animation: xmasTailRight calc(0.5s * var(--speed, 1)) calc(0.06s * var(--speed, 1)) ease-in forwards;
+}
+
+.gift--untie .gift__band--lid {
+  transform-origin: 100px 68px;
+  animation: xmasRetract calc(0.36s * var(--speed, 1)) calc(0.2s * var(--speed, 1)) ease-in forwards;
+}
+
+.gift--untie .gift__band--down {
+  transform-origin: 100px 94px;
+  animation: xmasRetract calc(0.42s * var(--speed, 1)) calc(0.3s * var(--speed, 1)) ease-in forwards;
+}
+
+.gift--untie .gift__band--left {
+  animation: xmasSlideLeft calc(0.46s * var(--speed, 1)) calc(0.36s * var(--speed, 1)) ease-in forwards;
+}
+
+.gift--untie .gift__band--right {
+  animation: xmasSlideRight calc(0.46s * var(--speed, 1)) calc(0.36s * var(--speed, 1)) ease-in forwards;
+}
+
+/* 2 · Lift: the box tenses, light leaks round the lid, the lid pops and tumbles away */
+.gift--lift .gift__body {
+  animation: xmasSquash calc(0.36s * var(--speed, 1)) ease-in-out;
+}
+
+.gift--lift .gift__seam {
+  animation: xmasSeam calc(0.5s * var(--speed, 1)) ease-out forwards;
+}
+
+.gift--lift .gift__lid {
+  transform-origin: 50% 41.5%;
+  animation: xmasLidOff calc(1s * var(--speed, 1)) calc(0.24s * var(--speed, 1)) forwards;
+}
+
+/* 3 · Open: the inside glows */
+.gift--open .gift__light {
+  opacity: 1;
+  transition: opacity calc(0.35s * var(--speed, 1)) ease-out;
+}
+
+/* ── Landing (GiftLanding.tsx) ────────────── */
+[data-edition='christmas'] .app--landing .screen {
+  padding-top: 12px;
+}
+
+.gift-landing__hero {
+  --gift: clamp(132px, min(54vw, 26vh), 230px);
+  position: relative;
+  isolation: isolate;
+  width: var(--gift);
+  aspect-ratio: 1;
+  margin: 0 0 12px;
+  animation: xmasGiftIn 0.9s 0.3s var(--ease-spring) backwards;
+}
+
+.gift-landing .gift {
+  cursor: pointer;
+}
+
+.gift-landing__halo {
+  position: absolute;
+  z-index: -1;
+  inset: -28%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 236, 186, 0.95), rgba(224, 169, 46, 0.22) 52%, transparent);
+  animation: xmasBreathe 4.5s ease-in-out infinite;
+}
+
+.gift-landing__twinkle {
+  z-index: 1;
+}
+
+/* Gold sparks off the box when it's tapped */
+.gift-landing__sparks {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.gift-landing__spark {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+  opacity: 0;
+}
+
+.gift-landing--burst .gift-landing__spark {
+  animation: xmasSparkOut 0.55s var(--ease-out) forwards;
+}
+
+.gift-landing__headline {
+  margin: 2px 0 10px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(40px, 13vw, 64px);
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  color: var(--color-ink);
+}
+
+.gift-landing__word {
+  display: inline-block;
+  animation: wordRise 0.65s calc(0.55s + var(--i) * 0.09s) var(--ease-out) backwards;
+}
+
+.gift-landing__word--accent {
+  color: var(--xmas-red);
+}
+
+[data-edition='christmas'] .landing__subheadline {
+  margin-bottom: 30px;
+}
+
+/* ── Unwrap (UnwrapScreen.tsx) ────────────── */
+.unwrap {
+  padding-block: 4px 16px;
+}
+
+.unwrap__eyebrow {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  animation: fadeIn 0.5s 0.15s ease backwards;
+}
+
+/* The box sits at the bottom; the space above is where the card rises to */
+.unwrap__stage {
+  --gift: clamp(150px, min(64vw, 38vh), 300px);
+  --opening: calc(var(--gift) * 0.95);
+  position: relative;
+  width: var(--gift);
+  height: calc(var(--gift) * 1.5);
+  margin-top: 6px;
+}
+
+.unwrap__stage > .gift {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+}
+
+.unwrap__glow,
+.unwrap__rays {
+  position: absolute;
+  left: 50%;
+  top: var(--opening);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.unwrap__glow {
+  width: calc(var(--gift) * 1.8);
+  background: radial-gradient(closest-side, rgba(255, 248, 225, 0.95), rgba(246, 210, 122, 0.55) 36%, rgba(224, 169, 46, 0.14) 66%, transparent);
+  scale: 0.2;
+}
+
+.unwrap__rays {
+  width: calc(var(--gift) * 2.4);
+  background: repeating-conic-gradient(from 0deg, rgba(224, 169, 46, 0.42) 0deg 6deg, transparent 6deg 18deg);
+  -webkit-mask: radial-gradient(closest-side, #000 18%, transparent 100%);
+  mask: radial-gradient(closest-side, #000 18%, transparent 100%);
+  scale: 0.3;
+}
+
+.unwrap--open .unwrap__glow {
+  animation: xmasGlowIn calc(0.7s * var(--speed, 1)) var(--ease-out) forwards;
+}
+
+.unwrap--open .unwrap__rays {
+  animation:
+    xmasRaysIn calc(0.8s * var(--speed, 1)) var(--ease-out) forwards,
+    xmasSpin 16s linear infinite;
+}
+
+/* Confetti and sparks, thrown from the opening. --cx/--cp/--cf are multiples of --gift. */
+.unwrap__burst {
+  position: absolute;
+  left: 50%;
+  top: var(--opening);
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.confetti {
+  position: absolute;
+  left: calc(-4px * var(--size));
+  top: calc(-7px * var(--size));
+  width: calc(8px * var(--size));
+  height: calc(14px * var(--size));
+  border-radius: 2px;
+  background: var(--c);
+  opacity: 0;
+  animation:
+    xmasConfettiX calc(var(--dur) * var(--speed, 1)) linear var(--delay) forwards,
+    xmasConfettiY calc(var(--dur) * var(--speed, 1)) var(--delay) forwards;
+}
+
+.confetti--dot {
+  height: calc(9px * var(--size));
+  width: calc(9px * var(--size));
+  border-radius: 50%;
+}
+
+.confetti--star {
+  width: calc(14px * var(--size));
+  height: calc(14px * var(--size));
+  border-radius: 0;
+  clip-path: var(--star);
+}
+
+.unwrap__spark {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #FFE08A;
+  box-shadow: 0 0 10px 3px rgba(224, 169, 46, 0.75);
+  opacity: 0;
+  animation: xmasSparkBurst calc(0.75s * var(--speed, 1)) var(--ease-out) var(--delay) forwards;
+}
+
+/* The word card, rising out of the box (it then grows into the word screen's card) */
+.gift-card {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--gift) * 1.9); /* the slot starts 1.4 boxes up: this is just inside the rim */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--gift) * 0.035);
+  width: calc(var(--gift) * 0.6);
+  aspect-ratio: 4 / 5;
+  padding: calc(var(--gift) * 0.075) calc(var(--gift) * 0.045) 0;
+  translate: -50% 0;
+  overflow: hidden;
+  text-align: center;
+  background: var(--xmas-card);
+  border-radius: calc(var(--gift) * 0.05);
+  box-shadow:
+    0 12px 30px -10px rgba(110, 16, 30, 0.4),
+    inset 0 0 0 1px rgba(224, 169, 46, 0.4);
+}
+
+.gift--rise .gift-card {
+  animation: xmasCardRise calc(0.85s * var(--speed, 1)) cubic-bezier(0.22, 1.25, 0.36, 1) forwards;
+}
+
+.gift-card__bar {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  height: calc(var(--gift) * 0.022);
+}
+
+.gift-card__bar span {
+  flex: 1;
+  background: var(--c);
+}
+
+.gift-card__label {
+  font-size: calc(var(--gift) * 0.03);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+
+.gift-card__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: calc(var(--gift) * 0.092);
+  line-height: 0.95;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+
+.gift-card__accent {
+  color: var(--accent-display);
+}
+
+.unwrap__status-wrap {
+  display: grid;
+  place-items: center;
+  min-height: 64px;
+  margin-top: 10px;
+}
+
+.unwrap__status {
+  grid-area: 1 / 1;
+  font-size: clamp(16px, 4.4vw, 19px);
+  font-weight: 600;
+  color: var(--color-ink-soft);
+  animation: statusIn 0.45s var(--ease-out) backwards;
+}
+
+.unwrap__status--found {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(34px, 10.5vw, 52px);
+  line-height: 1;
+  color: var(--color-ink);
+  animation: xmasFoundIn 0.6s var(--ease-spring) backwards;
+}
+
+/* ── Word screen ──────────────────────────── */
+[data-edition='christmas'] .word-card {
+  background: var(--xmas-card);
+  box-shadow:
+    0 18px 50px -12px rgba(110, 16, 30, 0.2),
+    0 2px 8px rgba(110, 16, 30, 0.06);
+}
+
+/* A thin gold frame, like a Christmas card */
+[data-edition='christmas'] .word-card::before {
+  content: '';
+  position: absolute;
+  inset: 14px 10px 10px;
+  border: 1px solid rgba(224, 169, 46, 0.45);
+  border-radius: 16px;
+  pointer-events: none;
+}
+
+[data-edition='christmas'] .word-card__bar {
+  height: 8px;
+}
+
+/* A gold star above "Your Christmas Word" */
+[data-edition='christmas'] .word-card__label::before {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0 auto 6px;
+  background: var(--xmas-gold);
+  clip-path: var(--star);
+}
+
+/* ── View transitions ─────────────────────── */
+/* Landing → unwrap: the box glides from the hero into place */
+::view-transition-group(.box-morph) {
+  animation-duration: 0.7s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Unwrap → word: the risen card grows into the word card */
+::view-transition-group(.card-rise) {
+  animation-duration: 0.7s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The card's reference has its own transition name: let it settle in once the card has grown */
+:root[data-edition='christmas']::view-transition-new(found-reference) {
+  animation: xmasLateFade 0.9s ease both;
+}
+
+/* ── Reduced motion: the unwrap uses fades only ──
+   .unwrap--reduced is set from the same media query. The global rule in
+   index.css cuts every animation to 0.01ms, so these restore just the fades. */
+.unwrap--reduced :is(.gift__body, .gift__loop, .gift__knot, .gift__tail, .gift__seam, .unwrap__rays) {
+  animation: none !important;
+}
+
+.unwrap--reduced .gift--untie :is(.gift__bow, .gift__band) {
+  animation: xmasFadeOut 0.3s ease forwards !important;
+}
+
+.unwrap--reduced .gift--lift .gift__lid {
+  animation: xmasFadeOut 0.3s ease forwards !important;
+}
+
+.unwrap--reduced .gift__light {
+  transition: opacity 0.35s ease !important;
+}
+
+.unwrap--reduced.unwrap--open .unwrap__glow {
+  scale: 1;
+  animation: xmasFadeIn 0.4s ease forwards !important;
+}
+
+.unwrap--reduced .gift-card {
+  transform: translateY(calc(var(--gift) * -0.92));
+  animation: xmasFadeIn 0.35s ease both !important;
+}
+
+.unwrap--reduced .unwrap__status {
+  animation: xmasFadeIn 0.3s ease both !important;
+}
+
+/* ── Short screens (iPhone SE and smaller) ── */
+@media (max-height: 640px) {
+  [data-edition='christmas'] .app--landing .screen {
+    padding-top: 6px;
+  }
+
+  .gift-landing__hero {
+    margin-bottom: 6px;
+  }
+
+  [data-edition='christmas'] .landing__subheadline {
+    margin-bottom: 22px;
+  }
+
+  [data-edition='christmas'] .landing__fine-print {
+    margin-top: 12px;
+  }
+
+  .unwrap__status-wrap {
+    min-height: 54px;
+    margin-top: 4px;
+  }
+}
+
+/* ── Animations ───────────────────────────── */
+@keyframes xmasFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes xmasFadeOut {
+  to { opacity: 0; }
+}
+
+@keyframes xmasLateFade {
+  0%, 55% { opacity: 0; }
+  100%    { opacity: 1; }
+}
+
+@keyframes xmasBreathe {
+  0%, 100% { scale: 1; opacity: 0.9; }
+  50%      { scale: 1.08; opacity: 1; }
+}
+
+@keyframes xmasFall {
+  from { transform: translateY(0); }
+  to   { transform: translateY(calc(100dvh + 28px)); }
+}
+
+@keyframes xmasSway {
+  from { translate: calc(var(--sway) * -0.5) 0; }
+  to   { translate: calc(var(--sway) * 0.5) 0; }
+}
+
+@keyframes xmasTwinkle {
+  0%, 100% { opacity: 0.25; scale: 0.55; }
+  50%      { opacity: 1; scale: 1; }
+}
+
+@keyframes xmasGiftIn {
+  from {
+    opacity: 0;
+    scale: 0.7;
+    translate: 0 18px;
+  }
+}
+
+@keyframes xmasBob {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -4%; }
+}
+
+@keyframes xmasWobble {
+  0%, 80%, 100% { rotate: 0deg; }
+  84% { rotate: -4deg; }
+  88% { rotate: 3.5deg; }
+  92% { rotate: -2deg; }
+  96% { rotate: 1deg; }
+}
+
+@keyframes xmasBowBreathe {
+  0%, 100% { scale: 1; }
+  50%      { scale: 1.05; }
+}
+
+@keyframes xmasJiggle {
+  25% { rotate: -5deg; scale: 1.04; }
+  50% { rotate: 4deg; scale: 1.06; }
+  75% { rotate: -2deg; scale: 1.03; }
+}
+
+@keyframes xmasDrop {
+  0%   { opacity: 0; translate: 0 -55%; scale: 0.9; }
+  55%  { opacity: 1; translate: 0 0; scale: 1.06 0.92; }
+  80%  { scale: 0.98 1.03; }
+  100% { translate: 0 0; scale: 1; }
+}
+
+@keyframes xmasLoopLeft {
+  30%  { transform: rotate(12deg) scale(1.08); opacity: 1; }
+  100% { transform: translate(-44px, -60px) rotate(-75deg) scale(0.45); opacity: 0; }
+}
+
+@keyframes xmasLoopRight {
+  30%  { transform: rotate(-12deg) scale(1.08); opacity: 1; }
+  100% { transform: translate(44px, -60px) rotate(75deg) scale(0.45); opacity: 0; }
+}
+
+@keyframes xmasKnot {
+  35%  { transform: scale(1.25); opacity: 1; }
+  100% { transform: translateY(-36px) scale(0); opacity: 0; }
+}
+
+@keyframes xmasTailLeft {
+  to { transform: translate(-12px, 26px) rotate(-24deg); opacity: 0; }
+}
+
+@keyframes xmasTailRight {
+  to { transform: translate(12px, 26px) rotate(24deg); opacity: 0; }
+}
+
+@keyframes xmasRetract {
+  to { transform: scaleY(0); }
+}
+
+@keyframes xmasSlideLeft {
+  to { transform: translateX(-78px); opacity: 0; }
+}
+
+@keyframes xmasSlideRight {
+  to { transform: translateX(78px); opacity: 0; }
+}
+
+@keyframes xmasSquash {
+  45%  { scale: 1.05 0.92; }
+  100% { scale: 1; }
+}
+
+@keyframes xmasSeam {
+  to { opacity: 1; }
+}
+
+@keyframes xmasLidOff {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  28% {
+    transform: translateY(-24%) rotate(-5deg);
+  }
+  50% {
+    transform: translate(14%, -38%) rotate(16deg);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  100% {
+    transform: translate(80%, 34%) rotate(100deg);
+    opacity: 0;
+  }
+}
+
+@keyframes xmasGlowIn {
+  0%   { opacity: 0; scale: 0.2; }
+  60%  { opacity: 1; scale: 1.08; }
+  100% { opacity: 1; scale: 1; }
+}
+
+@keyframes xmasRaysIn {
+  from { opacity: 0; scale: 0.3; }
+  to   { opacity: 1; scale: 1; }
+}
+
+@keyframes xmasSpin {
+  to { rotate: 360deg; }
+}
+
+@keyframes xmasConfettiX {
+  from { translate: 0 0; }
+  to   { translate: calc(var(--cx) * var(--gift)) 0; }
+}
+
+@keyframes xmasConfettiY {
+  0% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.15, 0.7, 0.35, 1);
+  }
+  38% {
+    transform: translateY(calc(var(--cp) * var(--gift))) rotate(calc(var(--spin) * 0.4));
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.5);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(var(--cf) * var(--gift))) rotate(var(--spin));
+  }
+}
+
+@keyframes xmasSparkBurst {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateX(0) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(calc(var(--d) * var(--gift))) scale(1);
+  }
+}
+
+@keyframes xmasSparkOut {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateX(10px) scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(calc(var(--gift) * 0.62)) scale(1);
+  }
+}
+
+@keyframes xmasCardRise {
+  from { transform: translateY(0); }
+  to   { transform: translateY(calc(var(--gift) * -0.92)); }
+}
+
+@keyframes xmasFoundIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+  }
+}

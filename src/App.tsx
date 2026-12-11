@@ -6,6 +6,10 @@ import { DiscoveryScreen } from './components/DiscoveryScreen';
 import { WordScreen } from './components/WordScreen';
 import { BrandLogo } from './components/BrandLogo';
 import { AmbientBackground } from './components/AmbientBackground';
+import { IS_CHRISTMAS } from './experience';
+import { GiftLanding } from './christmas/GiftLanding';
+import { UnwrapScreen } from './christmas/UnwrapScreen';
+import { ChristmasBackground } from './christmas/ChristmasBackground';
 
 /**
  * A WORD FOUND YOU
@@ -17,6 +21,10 @@ import { AmbientBackground } from './components/AmbientBackground';
  * the View Transitions API (logo and found-reference morph between
  * screens). Browsers without it simply swap screens.
  *
+ * The Christmas edition (VITE_SANTA_EXPERIENCE=true, see experience.ts)
+ * keeps the same flow with its own landing, reveal and background:
+ * a wrapped gift, then the unwrap instead of the discovery sequence.
+ *
  * ────────────────────────────────────────────────
  * DEPLOYMENT NOTE:
  * Deploy this application as a static site and use
@@ -24,6 +32,11 @@ import { AmbientBackground } from './components/AmbientBackground';
  * physical QR code on the Youth Sunday standee.
  * ────────────────────────────────────────────────
  */
+
+/** Each edition's screens. IS_CHRISTMAS is a build-time constant, so the other edition's are dropped. */
+const Landing = IS_CHRISTMAS ? GiftLanding : LandingScreen;
+const Reveal = IS_CHRISTMAS ? UnwrapScreen : DiscoveryScreen;
+const Background = IS_CHRISTMAS ? ChristmasBackground : AmbientBackground;
 
 export default function App() {
   const [appState, setAppState] = useState<AppState>('landing');
@@ -53,20 +66,20 @@ export default function App() {
 
   return (
     <div className={`app app--${appState}`}>
-      <AmbientBackground />
+      <Background />
 
       <BrandLogo variant={appState === 'landing' ? 'hero' : 'compact'} />
 
       {/* ── Screen Router ── */}
       {appState === 'landing' && (
         <ViewTransition enter="screen-enter" exit="screen-exit">
-          <LandingScreen onFindWord={startDiscovery} />
+          <Landing onFindWord={startDiscovery} />
         </ViewTransition>
       )}
 
       {appState === 'discovering' && currentWord && (
         <ViewTransition enter="screen-enter" exit="screen-exit">
-          <DiscoveryScreen word={currentWord} isRepeat={hasSeenWord} onComplete={revealWord} />
+          <Reveal word={currentWord} isRepeat={hasSeenWord} onComplete={revealWord} />
         </ViewTransition>
       )}
 
