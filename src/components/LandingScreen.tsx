@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Button } from './Button';
-import { communityColors } from '../theme/tokens';
+import { experience } from '../experience';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 interface LandingScreenProps {
@@ -10,9 +10,7 @@ interface LandingScreenProps {
 /** How long the CTA spark burst plays before the screen changes. */
 const BURST_MS = 320;
 
-const HEADLINE = ['W', 'A', 'I', 'T'];
-const SUBHEADLINE = ['Maybe', 'you', 'were', 'meant', 'to', 'see', 'this today.'];
-/** Spark fan above the button: one per logo figure colour. */
+/** Spark fan above the button: one per palette colour. */
 const SPARK_ANGLES = [-62, -31, 0, 31, 62];
 
 /**
@@ -23,6 +21,9 @@ const SPARK_ANGLES = [-62, -31, 0, 31, 62];
  * Single CTA: "Find My Word"
  */
 export function LandingScreen({ onFindWord }: LandingScreenProps) {
+  const COPY = experience.copy.landing;
+  // The headline drops in letter by letter; its full stop pops in last
+  const HEADLINE = [...COPY.headline.replace(/\.$/, '')];
   const reducedMotion = usePrefersReducedMotion();
   const [bursting, setBursting] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -44,13 +45,13 @@ export function LandingScreen({ onFindWord }: LandingScreenProps) {
 
   return (
     <div className="screen landing" role="main">
-      <p className="landing__eyebrow">A Word Found You</p>
+      <p className="landing__eyebrow">{experience.copy.eyebrow}</p>
 
       <h1 className="landing__headline">
-        <span className="sr-only">Wait.</span>
+        <span className="sr-only">{COPY.headlineLabel}</span>
         {HEADLINE.map((letter, i) => (
           <span
-            key={letter}
+            key={i}
             className="landing__letter"
             style={{ '--i': i } as CSSProperties}
             aria-hidden="true"
@@ -68,8 +69,8 @@ export function LandingScreen({ onFindWord }: LandingScreenProps) {
       </h1>
 
       <p className="landing__subheadline">
-        {SUBHEADLINE.map((word, i) => (
-          <Fragment key={word}>
+        {COPY.subheadline.map((word, i) => (
+          <Fragment key={i}>
             {i > 0 && ' '}
             <span className="landing__word" style={{ '--i': i } as CSSProperties}>
               {word}
@@ -84,9 +85,9 @@ export function LandingScreen({ onFindWord }: LandingScreenProps) {
           variant="primary"
           className="btn--shimmer"
           onClick={handleClick}
-          aria-label="Find my word — receive an encouraging scripture"
+          aria-label={COPY.buttonLabel}
         >
-          FIND MY WORD
+          {COPY.button}
         </Button>
         <span className="cta__sparks" aria-hidden="true">
           {SPARK_ANGLES.map((angle, i) => (
@@ -95,7 +96,7 @@ export function LandingScreen({ onFindWord }: LandingScreenProps) {
               className="cta__spark"
               style={{
                 '--a': `${angle}deg`,
-                '--c': communityColors[i],
+                '--c': experience.palette[i],
                 '--d': `${78 + (i % 2) * 18}px`,
               } as CSSProperties}
             />
@@ -104,7 +105,7 @@ export function LandingScreen({ onFindWord }: LandingScreenProps) {
       </div>
 
       <p className="landing__fine-print">
-        Just a word for your week.
+        {COPY.finePrint}
       </p>
     </div>
   );

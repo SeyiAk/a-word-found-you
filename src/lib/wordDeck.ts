@@ -19,8 +19,6 @@ export interface Deck {
 
 export const EMPTY_DECK: Deck = { seen: [], last: null };
 
-const STORAGE_KEY = 'a-word-found-you:deck:v1';
-
 export function drawWord(
   all: readonly WordMessage[],
   deck: Deck,
@@ -42,10 +40,13 @@ export function drawWord(
   return { word, deck: { seen: [...round, word.id], last: word.id } };
 }
 
-/** The deck saved on this device, or null if there is none (or storage is blocked). */
-export function loadDeck(): Deck | null {
+/**
+ * The deck saved on this device under `key`, or null if there is none (or
+ * storage is blocked). Each edition has its own key (see experience.ts).
+ */
+export function loadDeck(key: string): Deck | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) return null;
     const data = JSON.parse(raw);
     if (!Array.isArray(data?.seen)) return null;
@@ -58,9 +59,9 @@ export function loadDeck(): Deck | null {
   }
 }
 
-export function saveDeck(deck: Deck) {
+export function saveDeck(key: string, deck: Deck) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(deck));
+    localStorage.setItem(key, JSON.stringify(deck));
   } catch {
     // Storage full or blocked (some private modes): the in-memory deck still works
   }

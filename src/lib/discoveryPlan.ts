@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { WordMessage } from '../types/word';
-import { words } from '../data/words';
+import { experience } from '../experience';
 import { colors } from '../theme/tokens';
 
 /**
@@ -79,7 +79,8 @@ export interface DiscoveryPlan {
   copy: { text: string; atMs: number }[];
 }
 
-const allReferences = [...new Set(words.map((w) => w.reference))];
+/** Every reference in the active library, built on first use (not at load, so other editions' builds can drop it). */
+let allReferences: string[] | null = null;
 
 function shuffle<T>(items: T[]): T[] {
   const out = [...items];
@@ -112,6 +113,7 @@ export function buildDiscoveryPlan(target: WordMessage, mode: DiscoveryMode): Di
   // The target takes a prominent (mid/near) slot so its highlight is visible
   const prominent = SLOTS.flatMap((slot, i) => (slot.depth > 0 ? [i] : []));
   const targetSlot = prominent[Math.floor(Math.random() * prominent.length)];
+  allReferences ??= [...new Set(experience.words.map((w) => w.reference))];
   const others = shuffle(allReferences.filter((r) => r !== target.reference));
   const entryOrder = shuffle(SLOTS.map((_, i) => i));
 
