@@ -40,7 +40,7 @@ export const colors = {
  * - ink:     small text (≥ 4.5:1 on cream)
  */
 export type Accent = {
-  name: 'orange' | 'purple' | 'green' | 'coral' | 'amber';
+  name: 'orange' | 'purple' | 'green' | 'coral' | 'amber' | 'red' | 'gold';
   base: string;
   display: string;
   ink: string;
@@ -62,6 +62,44 @@ export const communityColors = [
   colors.amber,
   colors.coral,
 ] as const;
+
+/* ── Christmas edition ─────────────────────────
+   Used only when VITE_SANTA_EXPERIENCE=true (see src/experience.ts).
+   Mirrored as CSS variables in src/christmas/christmas.css — keep in sync.
+   Contrast figures are against `snow` (the page) and `card`.
+   Plain constants rather than property reads, so the standard build can
+   drop all of this. */
+
+const XMAS_RED = '#C8102E';        // Wrapping paper, CTA, accent (5.6:1 on snow)
+export const XMAS_RED_INK = '#B30F29'; // Red small text (6.7:1)
+const XMAS_GREEN = '#13683B';      // Ribbon, accent (6.6:1)
+const XMAS_GOLD = '#E0A92E';       // Sparkle, light, piping — decorative only (2:1)
+const XMAS_GOLD_DISPLAY = '#A87508'; // Gold large text (3.9:1)
+export const XMAS_GOLD_INK = '#8A5F06'; // Gold small text (5.4:1)
+
+export const christmasColors = {
+  red: XMAS_RED,
+  redDeep: '#A50D26',       // CTA gradient end, shading (white text 7.8:1)
+  redInk: XMAS_RED_INK,
+  green: XMAS_GREEN,
+  greenDeep: '#0C4A2A',     // Ribbon shading
+  gold: XMAS_GOLD,
+  goldDisplay: XMAS_GOLD_DISPLAY,
+  goldInk: XMAS_GOLD_INK,
+  snow: '#FDFAF5',          // Page ground (warm snow white; the logo needs a light ground)
+  card: '#FFFEFB',          // Card surface
+  frost: '#9FB3C4',         // Falling snow and drift shading — decorative only
+} as const;
+
+/** Christmas accents, cycled per word like `accents`. Same contrast rules. */
+export const christmasAccents: readonly Accent[] = [
+  { name: 'red', base: XMAS_RED, display: XMAS_RED, ink: XMAS_RED_INK },
+  { name: 'green', base: XMAS_GREEN, display: XMAS_GREEN, ink: XMAS_GREEN },
+  { name: 'gold', base: XMAS_GOLD, display: XMAS_GOLD_DISPLAY, ink: XMAS_GOLD_INK },
+];
+
+/** The Christmas stand-in for `communityColors`: a red, green and gold ribbon stripe. */
+export const christmasPalette = [XMAS_RED, XMAS_GREEN, XMAS_GOLD, XMAS_GREEN, XMAS_RED] as const;
 
 export const fonts = {
   display: "'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif",
