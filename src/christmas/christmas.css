@@ -609,6 +609,11 @@
   clip-path: var(--star);
 }
 
+/* A little heavier than the standard edition's 400; matches the saved image */
+[data-edition='christmas'] .word-card__encouragement {
+  font-weight: 500;
+}
+
 /* ── View transitions ─────────────────────── */
 /* Landing → unwrap: the box glides from the hero into place */
 ::view-transition-group(.box-morph) {
