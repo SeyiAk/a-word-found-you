@@ -1,14 +1,14 @@
 import type { WordMessage } from './types/word';
 import { words } from './data/words';
-import { christmasWords } from './data/christmasWords';
+import { christmasGifts } from './data/christmasGifts';
 import {
   accents,
   christmasAccents,
   christmasPalette,
   colors,
   communityColors,
-  XMAS_GOLD_INK,
-  XMAS_RED_INK,
+  XMAS_GOLD_LIGHT,
+  XMAS_MIST,
   type Accent,
 } from './theme/tokens';
 
@@ -29,7 +29,10 @@ export const IS_CHRISTMAS = import.meta.env.VITE_SANTA_EXPERIENCE === 'true';
 
 export interface Experience {
   edition: 'standard' | 'christmas';
-  /** The word library this edition deals from */
+  /**
+   * The word library: the standard edition deals from it; for Christmas it is
+   * every Scripture-and-note combination (christmas/giftDeck.ts deals them)
+   */
   words: readonly WordMessage[];
   /** localStorage key for this edition's no-repeat deck */
   deckStorageKey: string;
@@ -76,6 +79,8 @@ export interface Experience {
     /** The line under the eyebrow (drawn in capitals) */
     label: (date: Date) => string;
     labelColor: string;
+    /** Start of the saved file's name, before the word's id */
+    fileName: string;
   };
 }
 
@@ -115,50 +120,59 @@ const standard: Experience = {
     eyebrowColor: colors.orangeInk,
     label: weekLabel,
     labelColor: colors.muted,
+    fileName: 'a-word-found-you',
   },
 };
 
+// Copy follows Covenant Culture's "A Gift for You" document (Christmas 2026).
+// Copy for the note, the Scripture and the greeting is in christmas/giftCopy.ts.
 const christmas: Experience = {
   edition: 'christmas',
-  words: christmasWords,
-  deckStorageKey: 'a-word-found-you:christmas-deck:v1',
+  words: christmasGifts,
+  deckStorageKey: 'a-word-found-you:christmas-gifts:v1',
   accents: christmasAccents,
   palette: christmasPalette,
   copy: {
-    eyebrow: 'A Word Found You',
+    eyebrow: `Christmas ${christmasYear(new Date())}`,
     landing: {
       headline: 'A GIFT FOR YOU.',
       headlineLabel: 'A gift for you.',
-      subheadline: ['The', 'greatest', 'gift', 'was', 'never', 'under', 'a\u00A0tree.'],
-      button: 'UNWRAP MY WORD',
-      buttonLabel: 'Unwrap my word — open a scripture for your Christmas',
-      finePrint: 'A word for your Christmas.',
+      subheadline: ['A', 'reminder', 'of', 'God’s', 'greatest\u00A0gift.'],
+      button: 'OPEN YOUR GIFT',
+      buttonLabel: 'Open your gift — a Christmas note and Scripture from Covenant Culture',
+      finePrint: 'One scan. One message. One Scripture.',
     },
     word: {
-      label: 'Your Christmas Word',
-      cardLabel: 'Your Christmas word',
-      save: 'SAVE THIS FOR CHRISTMAS',
-      saveLabel: 'Save this word as an image for Christmas',
+      label: 'A note for you',
+      cardLabel: 'Your Christmas note',
+      save: 'SAVE THIS GIFT',
+      saveLabel: 'Save your Christmas note and Scripture as an image',
       another: 'UNWRAP ANOTHER GIFT',
-      anotherLabel: 'Unwrap another word',
+      anotherLabel: 'Unwrap another gift',
     },
     saveSheet: {
-      title: 'Your Christmas word',
-      imageAlt: 'your Christmas word, ready to save',
-      shared: 'Done — carry it with you this Christmas 💛',
+      title: 'Your Christmas gift',
+      imageAlt: 'your Christmas gift, ready to save',
+      shared: 'Done — Merry Christmas! 💛',
     },
-    shareTitle: 'My Christmas word',
+    shareTitle: 'A Christmas gift from Covenant Culture',
   },
   image: {
-    eyebrow: 'A WORD FOUND YOU',
-    eyebrowColor: XMAS_RED_INK,
-    label: (date) => `Christmas ${date.getFullYear()}`,
-    labelColor: XMAS_GOLD_INK,
+    eyebrow: 'A GIFT FOR YOU',
+    eyebrowColor: XMAS_GOLD_LIGHT,
+    label: (date) => `Christmas ${christmasYear(date)}`,
+    labelColor: XMAS_MIST,
+    fileName: 'a-gift-for-you',
   },
 };
 
 /** The active edition. */
 export const experience: Experience = IS_CHRISTMAS ? christmas : standard;
+
+/** The Christmas a date belongs to: early January still counts as the one just gone. */
+function christmasYear(date: Date): number {
+  return date.getMonth() === 0 ? date.getFullYear() - 1 : date.getFullYear();
+}
 
 /** "For the week of 7 December": the Sunday that starts the date's week. */
 function weekLabel(date: Date): string {

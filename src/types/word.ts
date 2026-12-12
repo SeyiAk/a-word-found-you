@@ -28,6 +28,16 @@ export type WordMessage = {
 };
 
 /**
+ * A Christmas edition passage (see data/christmasGifts.ts): one Scripture
+ * with three alternative notes. A gift is the passage with one of its notes,
+ * dealt as a WordMessage whose `encouragement` is the note.
+ */
+export type ChristmasPassage = Omit<WordMessage, 'encouragement'> & {
+  /** Short personal Christmas notes, written for this passage (Covenant Culture's own copy) */
+  notes: readonly [string, string, string];
+};
+
+/**
  * Application state machine.
  * landing → discovering → word
  * word → discovering (via "Give Me Another Word") → word

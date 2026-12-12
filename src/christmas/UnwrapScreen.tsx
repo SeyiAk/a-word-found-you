@@ -1,25 +1,13 @@
-import {
-  Fragment,
-  ViewTransition,
-  useEffectEvent,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-} from 'react';
-import type { WordMessage } from '../types/word';
+import { ViewTransition, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { experience } from '../experience';
-import { accentFor, accentStyle } from '../theme/accents';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { GiftBox } from './GiftBox';
 import { UNWRAP_COPY, UNWRAP_TIMINGS, buildConfetti, buildSparks, type UnwrapMode } from './unwrapPlan';
 
 interface UnwrapScreenProps {
-  /** The word already chosen; it is the card that rises out of the box */
-  word: WordMessage;
-  /** True after the first word: a fresh box drops in and the unwrap is quicker */
+  /** True after the first gift: a fresh box drops in and the unwrap is quicker */
   isRepeat: boolean;
-  /** Called when the card has risen and the word should be revealed */
+  /** Called when the note has risen and the gift screen should take over */
   onComplete: () => void;
 }
 
@@ -28,11 +16,11 @@ interface UnwrapScreenProps {
  *
  * The box arrives (gliding in from the landing, or dropping in fresh for
  * "another"), the ribbon comes off, the lid pops and tumbles away, light
- * and confetti burst out, and the word card rises out of the box. The card
- * shares a view transition name with the word screen's card, so it grows
- * into place. Owns its own timeline and calls onComplete at the end.
+ * and confetti burst out, and a folded note rises out of the box. The note
+ * shares a view transition name with the gift screen's note card, so it
+ * grows into place. Owns its own timeline and calls onComplete at the end.
  */
-export function UnwrapScreen({ word, isRepeat, onComplete }: UnwrapScreenProps) {
+export function UnwrapScreen({ isRepeat, onComplete }: UnwrapScreenProps) {
   const reducedMotion = usePrefersReducedMotion();
   const [mode] = useState<UnwrapMode>(() => (reducedMotion ? 'reduced' : isRepeat ? 'repeat' : 'first'));
   const [confetti] = useState(() => (mode === 'reduced' ? [] : buildConfetti()));
@@ -66,13 +54,12 @@ export function UnwrapScreen({ word, isRepeat, onComplete }: UnwrapScreenProps) 
 
   const open = stage >= 3;
   const status = open ? UNWRAP_COPY.open : stage >= 2 ? UNWRAP_COPY.lift : UNWRAP_COPY.untie;
-  const titleWords = word.title.split(' ');
 
   return (
     <div
       className={`screen unwrap unwrap--${mode}${open ? ' unwrap--open' : ''}`}
       role="main"
-      style={{ ...accentStyle(accentFor(word)), '--speed': timing.speed } as CSSProperties}
+      style={{ '--speed': timing.speed } as CSSProperties}
     >
       <p className="sr-only" role="status">{UNWRAP_COPY.status}</p>
 
@@ -86,20 +73,14 @@ export function UnwrapScreen({ word, isRepeat, onComplete }: UnwrapScreenProps) 
           <GiftBox stage={stage}>
             {stage >= 4 && (
               <ViewTransition name="gift-card" share="card-rise">
+                {/* A folded note with handwriting on it: it grows into the gift screen's note */}
                 <div className="gift-card">
-                  <span className="gift-card__bar">
-                    {experience.palette.map((color, i) => (
-                      <span key={i} style={{ '--c': color } as CSSProperties} />
-                    ))}
-                  </span>
                   <span className="gift-card__label">{experience.copy.word.label}</span>
-                  <span className="gift-card__title">
-                    {titleWords.map((w, i) => (
-                      <Fragment key={i}>
-                        {i > 0 && ' '}
-                        <span className={i === titleWords.length - 1 ? 'gift-card__accent' : undefined}>{w}</span>
-                      </Fragment>
-                    ))}
+                  <span className="gift-card__lines">
+                    <span />
+                    <span />
+                    <span />
+                    <span />
                   </span>
                 </div>
               </ViewTransition>

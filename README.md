@@ -4,7 +4,7 @@ Scan, tap, and receive a word from Scripture for your week — from Covenant Cul
 
 A Word Found You is a small web app for Covenant Culture's Youth Sunday. People scan the QR code on the standee, tap once, and receive a Bible verse with a short word of encouragement. They can save it to their phone as an image, or ask for another word.
 
-There is also a [Christmas edition](#christmas-edition), switched on at build time, where the word is a gift to unwrap.
+There is also a [Christmas edition](#christmas-edition), *A Gift for You*, switched on at build time: a Christmas note and Scripture to unwrap.
 
 ## How it works
 
@@ -58,7 +58,7 @@ src/
     BrandLogo.tsx, AmbientBackground.tsx, Button.tsx, Icons.tsx
   christmas/              Christmas edition only (see "Christmas edition")
   data/words.ts           the word library (150 messages)
-  data/christmasWords.ts  the Christmas library (20 messages)
+  data/christmasGifts.ts  the Christmas library (25 passages × 3 notes)
   hooks/
     useRandomWord.ts      deals words from the deck
     useWordImage.ts       pre-renders the save image
@@ -67,6 +67,7 @@ src/
     wordDeck.ts           no-repeat deck logic and its saved progress
     discoveryPlan.ts      discovery timings, reference positions, ticker schedule
     renderWordImage.ts    draws the save image with Canvas 2D
+    canvas.ts             canvas helpers shared by both editions' images
     saveImage.ts          how each platform saves and shares
   theme/
     tokens.ts             brand colours and fonts (mirrored as CSS variables in index.css)
@@ -144,72 +145,82 @@ Publishers' terms change, so check each one's current permissions page.
 
 ## Christmas edition
 
-The Christmas edition is the same app dressed for Christmas: a wrapped gift on the landing screen, an unwrapping in place of the reference ticker, and its own library of 20 Christmas words. It keeps the name *A Word Found You* and the Covenant Culture logo. One build variable switches it on, and the two editions are never live at the same time.
+The Christmas edition is **A Gift for You**, Covenant Culture's Christmas gift. It follows the church's "A Gift for You" document (Christmas 2026). Someone scans the QR code and unwraps a gift: a short Christmas note, then the Scripture it goes with, then a greeting from Covenant Culture. It has its own screens, look and library, and keeps the Covenant Culture logo. One build variable switches it on, and the two editions are never live at the same time.
 
 ### Turning it on and off
 
 The variable is `VITE_SANTA_EXPERIENCE`. It is read when the app is **built**, so a change only takes effect after a new build. `true` (exactly) builds the Christmas edition. Leaving the variable out, or giving it any other value, builds the standard edition.
 
-**Locally:** copy `.env.example` to `.env.local` (which git ignores) and set `VITE_SANTA_EXPERIENCE=true`. Then use `npm run dev`, or `npm run build` and `npm run preview`. You can also set it for one command:
+**Locally:** copy `.env.example` to `.env.local` (which git ignores) and set `VITE_SANTA_EXPERIENCE=true`. Then use `npm run dev`, or `npm run build` and `npm run preview`. You can also set it for one command. Flags for Vite go after `--`, or npm swallows them:
 
 ```bash
-VITE_SANTA_EXPERIENCE=true npm run dev
+VITE_SANTA_EXPERIENCE=true npm run dev -- --port 5243
 ```
 
 **At the host** (Netlify, Vercel, Cloudflare Pages and so on): add an environment variable `VITE_SANTA_EXPERIENCE` with the value `true` in the site's build settings, then trigger a new deploy. To go back after Christmas, remove the variable (or set it to `false`) and deploy again. The QR code and URL stay the same.
 
-### What changes
+### The flow
 
-1. **Landing:** a red gift box with a green ribbon and bow bobs and sparkles under the logo. "A GIFT FOR YOU." and **Unwrap my word**. Tapping the box works too.
-2. **Unwrapping:** the ribbon unties and slides off, the lid lifts and tumbles away, light and confetti burst out, and the word card rises out of the box into the word screen. This takes about 3.5 seconds the first time and about 2.7 seconds after that. With *reduce motion* on it uses fades only and takes about 1.4 seconds.
-3. **The word:** the same card in red, green and gold. **Save this for Christmas** and **Unwrap another gift**, which brings a new wrapped box.
-4. **The saved image:** a warm snow-white background with red, green and gold glows, a star, light snow and gold sparkles. It shows "A WORD FOUND YOU" and "CHRISTMAS 2026" (the year the image is made).
+The document's flow is *scan → receive a note → unwrap the Scripture → celebrate*.
 
-The page title, description and theme colour change with the edition. The Christmas library deals from its own deck (`a-word-found-you:christmas-deck:v1` in `localStorage`), so it doesn't disturb anyone's progress through the standard library.
+1. **Open your gift:** an evergreen night with hanging baubles, falling snow, gold sparkles and snowy fir trees. A red gift box bobs under the logo with "A GIFT FOR YOU." and **Open your gift**. Tapping the box works too.
+2. **The unwrapping:** the ribbon unties, the lid lifts and tumbles away, light and confetti burst out, and a folded note rises out of the box. This takes about 3.5 seconds the first time and about 2.7 seconds after that.
+3. **The note:** a handwritten note on a paper card tied with a red bow, signed "With love, Covenant Culture". Under it sits a second parcel in gold paper, tagged "Your Scripture".
+4. **Unwrap the Scripture:** tap the parcel or **Unwrap the Scripture**. The bow and tag come off, the ribbon slips away, the paper parts, and the Scripture card opens with a burst of confetti. It shows the document's heading, the passage and its reference.
+5. **Celebrate:** "Merry Christmas from Covenant Culture!", then **Save this gift** and **Unwrap another gift**, which brings a new wrapped box.
+
+With *reduce motion* on, the animations become fades and the first unwrapping takes about 1.4 seconds.
+
+**The saved image** (1080×1920, named `a-gift-for-you-<id>.png`) puts the whole gift on one card: the note, the heading, the Scripture and its reference. The card sits on the same evergreen night, with the logo on a cream plaque, "A GIFT FOR YOU · CHRISTMAS 2026" (the year the image is made; January counts as the Christmas just gone) and the greeting underneath.
+
+The page title, description and theme colour change with the edition.
+
+### How gifts are dealt
+
+The document asks for a random passage, then a random note for it, without the same combination coming back in quick succession. `src/christmas/giftDeck.ts` deals passages like the main library: every passage once before any repeats, and never the same one twice in a row. When a passage comes round again it gets a different note from last time. In a test of 2,000 gifts, all 75 combinations appeared and the same pair never came back within 26 gifts. Progress is saved per phone under `a-word-found-you:christmas-gifts:v1` in `localStorage`, apart from the standard edition's deck.
 
 ### How it is built
 
-- `src/experience.ts` is the only place the variable is read. It exports `IS_CHRISTMAS` and `experience`: the active edition's words, deck key, copy, accent colours, palette and image branding. Shared components read their copy and colours from `experience`.
-- `src/christmas/` holds the Christmas-only screens and styles: `GiftLanding.tsx`, `UnwrapScreen.tsx` (and `unwrapPlan.ts`, its timings), `GiftBox.tsx` (the box, drawn in SVG), `ChristmasBackground.tsx`, `Twinkle.tsx`, `festiveBackground.ts` (the save image background), `page.ts` (title and meta tags) and `christmas.css`. `christmas.css` is only linked in Christmas builds. Its overrides of shared styles (buttons, the card, the save sheet and so on) are scoped under `[data-edition='christmas']`, its own classes (`.gift`, `.unwrap`, `.xmas-bg` and so on) are used by the Christmas screens alone, and `index.css` is unchanged. Its colours are mirrored in `christmasColors` in `src/theme/tokens.ts`.
-- `vite.config.ts` adds two plugins to Christmas builds only. One rewrites `index.html` (title, description, theme colour, the stylesheet and `data-edition="christmas"` on `<html>`, set before anything renders). The other drops the smoke-wave image, which only the standard edition uses.
-- Each build contains only its own edition. The standard build has none of the Christmas screens, styles or words, and the Christmas build has none of the 150 standard words. To check, build the Christmas edition and search `dist/` for a phrase found only in `words.ts`.
-- Colours: red `#C8102E`, deep green `#13683B` and gold `#E0A92E` on snow white `#FDFAF5`. Gold text uses darker shades (`#A87508` for titles, `#8A5F06` for small text) so that display text has at least 3:1 contrast and small text at least 4.5:1.
+- `src/experience.ts` is the only place the variable is read. It exports `IS_CHRISTMAS` and `experience`: the active edition's library, deck key, copy, colours and image branding.
+- `src/main.tsx` renders `ChristmasApp` (in `src/christmas/`) in place of `App` in Christmas builds. The Christmas edition shares the logo, buttons, icons and save sheet with the standard edition, and has its own screens:
+  - `GiftLanding.tsx`, `UnwrapScreen.tsx` (with `unwrapPlan.ts`, its timings) and `GiftScreen.tsx` (the note, the Scripture parcel and the greeting).
+  - `GiftBox.tsx`, `Bow.tsx`, `Twinkle.tsx` and `ChristmasBackground.tsx` draw the scene in SVG. `scenery.ts` holds the shapes that the page and the saved image both draw (the bow, the fir trees, the baubles).
+  - `giftDeck.ts` and `useRandomGift.ts` deal gifts. `giftCopy.ts` holds the gift screen's copy.
+  - `renderGiftImage.ts` and `festiveBackground.ts` draw the saved image. `src/lib/canvas.ts` holds the canvas helpers both editions' images use.
+  - `page.ts` holds the title, meta tags and extra fonts, and `christmas.css` all the styles.
+- `christmas.css` is only linked in Christmas builds. Its overrides of shared styles (buttons, the logo, the save sheet) are scoped under `[data-edition='christmas']`, and `index.css` is unchanged. Its colours are mirrored in `christmasColors` in `src/theme/tokens.ts`. Keep the two in sync: the saved image reads the TypeScript tokens.
+- `vite.config.ts` adds two plugins to Christmas builds only. One rewrites `index.html`: the title, description, theme colour, the stylesheet, the extra fonts and `data-edition="christmas"` on `<html>`, set before anything renders. The other drops the smoke-wave image, which only the standard edition uses.
+- Each build contains only its own edition. The standard build has none of the Christmas screens, styles or library, and the Christmas build has none of the 150 standard words. To check, build each edition and search `dist/` for a phrase found only in the other's library.
+- **Colours,** from the document's "deep green, warm cream, gold and Christmas red": the page is evergreen `#0E3B27`, with cream `#FBF4E4` headlines and gold `#F2C766` for gold text. The note and Scripture are on paper `#FFF9EE` in ink `#2A211B`, with Christmas red `#C8102E` (`#B30F29` for small red text) and green `#13683B`. Gold `#E0A92E` is decorative only. All text has at least 4.5:1 contrast.
+- **Fonts:** the note and greeting are handwritten in Caveat, and the Scripture is set in Lora. Headings and buttons keep Barlow Condensed and Manrope.
 
 ### The Christmas library
 
-`src/data/christmasWords.ts` follows the same rules and conventions as the main library: Scripture is quoted word for word from the stated translation, and the encouragements are original. Its 20 words cover three themes:
+`src/data/christmasGifts.ts` holds the document's 25 passages, in its five themes. Each has the document's heading as its title and the document's three notes (Messages A, B and C), word for word. That makes 75 Scripture-and-note combinations.
 
-- **The Christmas story** (prophecy and nativity): *Unto us* (Isaiah 9:6, KJV), *Not too small* (Micah 5:2, CSB), *God with us* (Matthew 1:23, KJV), *Nothing impossible* (Luke 1:37, ESV), *Good news* (Luke 2:10–11, KJV), *Peace on earth* (Luke 2:14, KJV), *Worth the journey* (Matthew 2:10–11, CSB).
-- **Why Jesus came:** *The Word came close* (John 1:14, ESV), *The greatest gift* (John 3:16, NIV), *Right on time* (Galatians 4:4–5, NLT), *His name is Jesus* (Matthew 1:21, ESV), *Grace has appeared* (Titus 2:11, NIV), *Beyond words* (2 Corinthians 9:15, NLT), *A great light* (Isaiah 9:2, ESV).
-- **The spirit of Christmas:** *Joy and peace* (Romans 15:13, NASB), *A gift of peace* (John 14:27, NKJV), *Every good gift* (James 1:17, NKJV), *Give gladly* (2 Corinthians 9:7, NIV), *Love like him* (John 13:34–35, NIV), *Give thanks* (Psalm 136:1, KJV).
+- **The promise of His coming:** Isaiah 9:6, Isaiah 7:14, Micah 5:2, Genesis 3:15, Jeremiah 23:5–6.
+- **The birth of Jesus:** Luke 1:30–31, Matthew 1:21, Luke 2:10–11, Luke 2:7, Luke 2:13–14, Matthew 2:10–11.
+- **The identity and mission of Christ:** John 1:1–3, 14, John 3:16–17, Galatians 4:4–5, Colossians 1:15–17, Hebrews 1:3, 1 Timothy 1:15.
+- **The light, life and hope He brings:** John 1:4–5, John 8:12, 2 Corinthians 8:9, Romans 8:32, Ephesians 2:13–14.
+- **The gift and the response:** Titus 2:11–12, 1 John 4:9–10, Revelation 22:16.
 
-By translation: KJV 5, ESV 4, NIV 4, CSB 2, NLT 2, NKJV 2, NASB 1. Six entries reuse a verse from `words.ts` exactly, with a new title and encouragement: John 3:16, Romans 15:13, John 14:27, 2 Corinthians 9:7, John 13:34–35 and Psalm 136:1. They are marked "Reused" in the file.
+**One translation throughout, the King James Version,** as the document's checklist asks. The KJV was chosen because the document's headings and wording follow it ("Unto us a Child is born", "Good tidings of great joy"). Every passage was checked word for word against BibleGateway's KJV in December 2026, and every heading and note against the document. The library follows the main library's conventions, plus two more:
 
-Every quotation was checked against BibleGateway in December 2026. Three differ from the publisher's text only by the convention for speech that runs on past the quoted verses: Luke 1:37 (ESV) and Matthew 1:21 (ESV) leave out the closing quotation mark, and John 13:34–35 (NIV) leaves out both, as it already does in `words.ts`.
+- Words the KJV prints in small capitals are written in capitals: LORD, JESUS, THE LORD OUR RIGHTEOUSNESS.
+- An excerpt that ends mid-sentence ends with an ellipsis (…) in place of its last punctuation mark: Hebrews 1:3, Ephesians 2:13–14 and Titus 2:11–12.
+- Verses that aren't consecutive are joined with a space, and the reference lists them: John 1:1–3, 14.
 
-**Needs checking:** nothing. If you add or change a verse, check it against the publisher's current text and add it here until you have.
+**Five passages are shorter than the document's references,** to fit on a phone screen and the saved image. The reference always names the verses actually shown: Isaiah 9:6 (the document has 9:6–7), Luke 1:30–31 (1:30–33), Matthew 1:21 (1:20–21), Hebrews 1:3 (1:1–3) and Titus 2:11–12 (2:11–14).
+
+**Needs checking:** nothing. If you add or change a passage, check it against the KJV and the document, and add it here until you have. The notes should be reviewed by church leadership, as the document asks. Some of the document's notes run to three sentences, against its own "one or two sentences" guideline. They are used as written.
 
 ### Christmas copyright
 
-Measured the same way as the main library, with the Christmas library as the work, because the two editions are never published together. These figures are as of December 2026, and the limits are those in the table above:
-
-| Translation | Used in the Christmas edition |
-|---|---|
-| KJV | 6 verses, 11.5% of the text (public domain, except Crown copyright in the UK) |
-| NIV | 5 verses, 8.2% |
-| ESV | 4 verses, 6.6% |
-| CSB | 3 verses, 6.8% |
-| NLT | 3 verses, 4.0% |
-| NKJV | 2 verses, 4.8% |
-| NASB | 1 verse, 2.2% |
-
-Each translation is well inside its limits. Because the library is small, a few more entries in one translation move its share quickly: re-check after any change.
-
-The notes under "Before launch" apply to the Christmas edition too. In particular, **the saved image may need permission**: the Christmas library includes NIV (John 3:16, Titus 2:11, 2 Corinthians 9:7, John 13:34–35) and NKJV (John 14:27, James 1:17), whose free use excludes products where "the verse stands alone, such as artwork, note cards". The encouragements should also be reviewed by church leadership.
+The KJV is public domain, except in the UK, where it is under Crown copyright, administered by Cambridge University Press. Outside the UK, none of the publishers' limits in the table above apply to the Christmas edition. If the edition is used in the UK, check Cambridge University Press's current permissions for the KJV. The notes are Covenant Culture's own writing, from the document.
 
 ### Testing the Christmas edition
 
-As in [Testing](#testing), with `VITE_SANTA_EXPERIENCE=true`: run `npm run build` for both editions, go through landing → unwrap → word → save → unwrap another several times on a phone-sized and a small screen, and once with *reduce motion* on.
+As in [Testing](#testing), with `VITE_SANTA_EXPERIENCE=true`: run `npm run build` for both editions. Then go through open → unwrap → note → unwrap the Scripture → save → unwrap another several times, on a phone-sized screen and a small one, and once with *reduce motion* on. Open the save sheet for a long passage (John 1:1–3, 14) to check that the image fits.
 
 ## Testing
 

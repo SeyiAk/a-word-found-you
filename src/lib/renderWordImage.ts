@@ -2,8 +2,17 @@ import type { WordMessage } from '../types/word';
 import type { Accent } from '../theme/tokens';
 import { colors, fonts } from '../theme/tokens';
 import { accentFor } from '../theme/accents';
-import { experience, IS_CHRISTMAS } from '../experience';
-import { drawFestiveBackground } from '../christmas/festiveBackground';
+import { experience } from '../experience';
+import {
+  balancedLines,
+  baselineFor,
+  drawTracked,
+  glow,
+  loadImage,
+  prettyLines,
+  roundRect,
+  toBlob,
+} from './canvas';
 import logoUrl from '../assets/brand/covenant-culture-logo.png';
 import waveUrl from '../assets/brand/smoke-wave.jpg';
 
@@ -13,9 +22,9 @@ import waveUrl from '../assets/brand/smoke-wave.jpg';
  * screenshot so it comes out identical on every phone.
  *
  * Composition: cream ground + soft glows, smoke wave along the bottom,
- * text block centred in the middle band, logo above the wave. The
- * Christmas edition swaps the background for a festive one (snow, stars,
- * red/green/gold glows); branding and palette come from experience.ts.
+ * text block centred in the middle band, logo above the wave. Branding and
+ * palette come from experience.ts. (The Christmas edition draws its own
+ * image: christmas/renderGiftImage.ts.)
  */
 
 export const IMAGE_WIDTH = 1080;
@@ -37,10 +46,7 @@ const BODY = fonts.body;
 
 export async function renderWordImage(word: WordMessage, date = new Date()): Promise<Blob> {
   await loadFonts();
-  const [logo, wave] = await Promise.all([
-    loadImage(logoUrl),
-    IS_CHRISTMAS ? null : loadImage(waveUrl),
-  ]);
+  const [logo, wave] = await Promise.all([loadImage(logoUrl), loadImage(waveUrl)]);
 
   const canvas = document.createElement('canvas');
   canvas.width = W;
@@ -49,8 +55,7 @@ export async function renderWordImage(word: WordMessage, date = new Date()): Pro
   if (!ctx) throw new Error('Canvas 2D is not available');
 
   const accent = accentFor(word);
-  if (IS_CHRISTMAS) drawFestiveBackground(ctx, W, H, accent, word.id);
-  else if (wave) drawBackground(ctx, wave, accent);
+  drawBackground(ctx, wave, accent);
   drawText(ctx, layoutText(ctx, word, accent, experience.image.label(date)));
 
   const logoHeight = (LOGO_WIDTH * logo.naturalHeight) / logo.naturalWidth;
@@ -82,14 +87,6 @@ function drawBackground(ctx: CanvasRenderingContext2D, wave: HTMLImageElement, a
   ctx.globalAlpha = 1;
   ctx.drawImage(wave, (W - waveW) / 2, H - waveH, waveW, waveH);
   ctx.restore();
-}
-
-function glow(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, hex: string, alpha: number) {
-  const gradient = ctx.createRadialGradient(x, y, 0, x, y, r);
-  gradient.addColorStop(0, rgba(hex, alpha));
-  gradient.addColorStop(1, rgba(hex, 0));
-  ctx.fillStyle = gradient;
-  ctx.fillRect(x - r, y - r, r * 2, r * 2);
 }
 
 /* ── Text layout ────────────────────────────── */
@@ -221,70 +218,6 @@ function drawText(ctx: CanvasRenderingContext2D, blocks: Block[]) {
   }
 }
 
-/** Baseline that optically centres capital letters in a line box. */
-function baselineFor(ctx: CanvasRenderingContext2D, top: number, lineBox: number): number {
-  const capHeight = ctx.measureText('H').actualBoundingBoxAscent;
-  return top + lineBox / 2 + capHeight / 2;
-}
-
-function drawTracked(ctx: CanvasRenderingContext2D, text: string, centerX: number, baseline: number, tracking: number) {
-  const chars = [...text];
-  const widths = chars.map((c) => ctx.measureText(c).width);
-  const total = widths.reduce((a, b) => a + b, 0) + tracking * (chars.length - 1);
-  let x = centerX - total / 2;
-  ctx.textAlign = 'left';
-  chars.forEach((c, i) => {
-    ctx.fillText(c, x, baseline);
-    x += widths[i] + tracking;
-  });
-}
-
-function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
-  const lines: string[] = [];
-  let line = '';
-  for (const word of text.split(/\s+/)) {
-    const candidate = line ? `${line} ${word}` : word;
-    if (line && ctx.measureText(candidate).width > maxWidth) {
-      lines.push(line);
-      line = word;
-    } else {
-      line = candidate;
-    }
-  }
-  if (line) lines.push(line);
-  return lines;
-}
-
-/** Greedy wrap, then pull a word down so the last line is never a lone orphan. */
-function prettyLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
-  const lines = wrapLines(ctx, text, maxWidth);
-  const last = lines.length - 1;
-  if (last > 0 && !lines[last].includes(' ')) {
-    const prev = lines[last - 1].split(' ');
-    if (prev.length > 2) {
-      const moved = `${prev.pop()} ${lines[last]}`;
-      if (ctx.measureText(moved).width <= maxWidth) {
-        lines[last - 1] = prev.join(' ');
-        lines[last] = moved;
-      }
-    }
-  }
-  return lines;
-}
-
-/** Narrowest width that keeps the same line count — like CSS text-wrap: balance. */
-function balancedLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
-  const count = wrapLines(ctx, text, maxWidth).length;
-  let lo = maxWidth * 0.3;
-  let hi = maxWidth;
-  for (let i = 0; i < 12; i++) {
-    const mid = (lo + hi) / 2;
-    if (wrapLines(ctx, text, mid).length > count) lo = mid;
-    else hi = mid;
-  }
-  return wrapLines(ctx, text, hi);
-}
-
 function fitTitle(ctx: CanvasRenderingContext2D, title: string, maxWidth: number, maxLines: number, start: number, min: number) {
   let size = start;
   let lines: string[] = [title];
@@ -297,19 +230,7 @@ function fitTitle(ctx: CanvasRenderingContext2D, title: string, maxWidth: number
   return { size: Math.max(size, min), lines };
 }
 
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  ctx.beginPath();
-  if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
-  else ctx.rect(x, y, w, h);
-  ctx.fill();
-}
-
 /* ── Helpers ────────────────────────────────── */
-
-function rgba(hex: string, alpha: number): string {
-  const n = parseInt(hex.slice(1), 16);
-  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
-}
 
 async function loadFonts() {
   if (!document.fonts) return;
@@ -319,22 +240,4 @@ async function loadFonts() {
       (font) => document.fonts.load(font, sample).catch(() => []),
     ),
   );
-}
-
-function loadImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error(`Could not load ${src}`));
-    img.src = src;
-  });
-}
-
-function toBlob(canvas: HTMLCanvasElement): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error('Could not encode the image'))),
-      'image/png',
-    );
-  });
 }

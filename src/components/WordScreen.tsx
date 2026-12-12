@@ -1,11 +1,11 @@
-import { ViewTransition, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { WordMessage } from '../types/word';
 import { accentFor, accentStyle } from '../theme/accents';
-import { experience, IS_CHRISTMAS } from '../experience';
+import { experience } from '../experience';
 import { useWordImage } from '../hooks/useWordImage';
 import { WordCard } from './WordCard';
 import { Button } from './Button';
-import { GiftIcon, HeartIcon, RefreshIcon } from './Icons';
+import { HeartIcon, RefreshIcon } from './Icons';
 import { SaveSheet } from './SaveSheet';
 
 interface WordScreenProps {
@@ -36,14 +36,7 @@ export function WordScreen({ word, onAnotherWord }: WordScreenProps) {
 
   return (
     <div className="screen word-screen" role="main" style={accentStyle(accentFor(word))}>
-      {IS_CHRISTMAS ? (
-        // The card that rose out of the gift grows into this one
-        <ViewTransition name="gift-card" share="card-rise" exit="screen-exit">
-          <WordCard word={word} />
-        </ViewTransition>
-      ) : (
-        <WordCard word={word} />
-      )}
+      <WordCard word={word} />
 
       <div className="word-actions">
         <Button
@@ -59,7 +52,7 @@ export function WordScreen({ word, onAnotherWord }: WordScreenProps) {
 
         <Button
           variant="secondary"
-          icon={IS_CHRISTMAS ? <GiftIcon /> : <RefreshIcon />}
+          icon={<RefreshIcon />}
           onClick={onAnotherWord}
           aria-label={COPY.anotherLabel}
         >

@@ -17,12 +17,14 @@ export default defineConfig(({ mode }) => {
 /**
  * Christmas edition's index.html: title, description and theme-color (so
  * shared links preview correctly), data-edition on <html> (so the right
- * background shows before React loads) and the Christmas stylesheet.
+ * background shows before React loads), its two extra fonts (Caveat for the
+ * handwritten note, Lora for the Scripture) and the Christmas stylesheet.
  * The standard edition's index.html is left exactly as it is.
  */
 function christmasHtml(): Plugin {
   const replacements: [RegExp, string][] = [
     [/<html lang="en">/, '<html lang="en" data-edition="christmas">'],
+    [/(family=Manrope:wght@[\d;]+)&display=swap/, `$1&${christmasPage.fonts}&display=swap`],
     [/<meta name="theme-color" content="[^"]*" \/>/, `<meta name="theme-color" content="${christmasPage.themeColor}" />`],
     [/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${escape(christmasPage.description)}" />`],
     [/<title>[^<]*<\/title>/, `<title>${escape(christmasPage.title)}</title>`],

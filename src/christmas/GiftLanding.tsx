@@ -6,7 +6,8 @@ import { GiftBox } from './GiftBox';
 import { Twinkle } from './Twinkle';
 
 interface GiftLandingProps {
-  onFindWord: () => void;
+  /** Starts the unwrap */
+  onOpen: () => void;
 }
 
 /** How long the tap burst plays before the screen changes (as on the standard landing). */
@@ -27,13 +28,14 @@ const TWINKLES = [
 const BOX_SPARKS = [-160, -125, -95, -65, -30, -5];
 
 /**
- * STATE 1 (Christmas edition): a wrapped gift waiting to be opened.
+ * STATE 1 (Christmas edition): "A Gift for You", a wrapped gift waiting to
+ * be opened.
  *
- * The logo sits above (rendered by App). Tapping the box or the button
+ * The logo sits above (rendered by ChristmasApp). Tapping the box or the button
  * starts the unwrap; the box shares a view transition name with the
  * unwrap screen's box, so it glides into place.
  */
-export function GiftLanding({ onFindWord }: GiftLandingProps) {
+export function GiftLanding({ onOpen }: GiftLandingProps) {
   const COPY = experience.copy.landing;
   const reducedMotion = usePrefersReducedMotion();
   const [bursting, setBursting] = useState(false);
@@ -46,12 +48,12 @@ export function GiftLanding({ onFindWord }: GiftLandingProps) {
   const handleClick = () => {
     if (bursting) return;
     if (reducedMotion) {
-      onFindWord();
+      onOpen();
       return;
     }
     setBursting(true);
     navigator.vibrate?.(8);
-    timerRef.current = setTimeout(onFindWord, BURST_MS);
+    timerRef.current = setTimeout(onOpen, BURST_MS);
   };
 
   const headline = COPY.headline.split(' ');

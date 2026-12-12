@@ -66,16 +66,20 @@ export const communityColors = [
 /* ── Christmas edition ─────────────────────────
    Used only when VITE_SANTA_EXPERIENCE=true (see src/experience.ts).
    Mirrored as CSS variables in src/christmas/christmas.css — keep in sync.
-   Contrast figures are against `snow` (the page) and `card`.
+   The page is a deep evergreen night; the note and Scripture are on warm
+   paper cards. Contrast figures are against `pine` (the page) or `paper`.
    Plain constants rather than property reads, so the standard build can
    drop all of this. */
 
-const XMAS_RED = '#C8102E';        // Wrapping paper, CTA, accent (5.6:1 on snow)
-export const XMAS_RED_INK = '#B30F29'; // Red small text (6.7:1)
-const XMAS_GREEN = '#13683B';      // Ribbon, accent (6.6:1)
-const XMAS_GOLD = '#E0A92E';       // Sparkle, light, piping — decorative only (2:1)
-const XMAS_GOLD_DISPLAY = '#A87508'; // Gold large text (3.9:1)
-export const XMAS_GOLD_INK = '#8A5F06'; // Gold small text (5.4:1)
+const XMAS_RED = '#C8102E';            // Wrapping paper, CTA (white text 5.9:1)
+export const XMAS_RED_INK = '#B30F29'; // Red small text on paper (6.6:1)
+const XMAS_GREEN = '#13683B';          // Ribbon
+const XMAS_GOLD = '#E0A92E';           // Sparkle, light, piping — decorative
+export const XMAS_GOLD_LIGHT = '#F2C766'; // Gold text on pine (7.8:1)
+const XMAS_GOLD_DISPLAY = '#A87508';   // Gold large text on paper (3.8:1)
+export const XMAS_GOLD_INK = '#8A5F06'; // Gold small text on paper (5.4:1)
+const XMAS_CREAM = '#FBF4E4';          // Headline text on pine (11.5:1), logo plaque
+export const XMAS_MIST = '#CFD8C8';    // Secondary text on pine (8.5:1)
 
 export const christmasColors = {
   red: XMAS_RED,
@@ -84,26 +88,37 @@ export const christmasColors = {
   green: XMAS_GREEN,
   greenDeep: '#0C4A2A',     // Ribbon shading
   gold: XMAS_GOLD,
+  goldLight: XMAS_GOLD_LIGHT,
   goldDisplay: XMAS_GOLD_DISPLAY,
   goldInk: XMAS_GOLD_INK,
-  snow: '#FDFAF5',          // Page ground (warm snow white; the logo needs a light ground)
-  card: '#FFFEFB',          // Card surface
-  frost: '#9FB3C4',         // Falling snow and drift shading — decorative only
+  pine: '#0E3B27',          // Page ground: deep evergreen
+  pineDeep: '#082519',      // Edges of the ground, far trees
+  pineLight: '#1A5C3C',     // Glow at the top of the ground, near trees
+  paper: '#FFF9EE',         // Note and Scripture cards
+  cream: XMAS_CREAM,
+  mist: XMAS_MIST,
+  ink: '#2A211B',           // Text on paper (15:1)
+  inkSoft: '#4A3F36',       // Scripture on paper (9.8:1)
+  snow: '#FFFFFF',          // Falling snow, drifts
 } as const;
 
-/** Christmas accents, cycled per word like `accents`. Same contrast rules. */
+/** Christmas accents, cycled per word like `accents`. Same contrast rules, on paper. */
 export const christmasAccents: readonly Accent[] = [
   { name: 'red', base: XMAS_RED, display: XMAS_RED, ink: XMAS_RED_INK },
   { name: 'green', base: XMAS_GREEN, display: XMAS_GREEN, ink: XMAS_GREEN },
   { name: 'gold', base: XMAS_GOLD, display: XMAS_GOLD_DISPLAY, ink: XMAS_GOLD_INK },
 ];
 
-/** The Christmas stand-in for `communityColors`: a red, green and gold ribbon stripe. */
-export const christmasPalette = [XMAS_RED, XMAS_GREEN, XMAS_GOLD, XMAS_GREEN, XMAS_RED] as const;
+/** The Christmas stand-in for `communityColors`: sparks and confetti that show up on pine. */
+export const christmasPalette = [XMAS_RED, XMAS_GOLD, XMAS_CREAM, XMAS_GOLD, XMAS_RED] as const;
 
 export const fonts = {
   display: "'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif",
   body: "'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+  /** Christmas edition only (loaded by vite.config.ts): the handwritten note */
+  hand: "'Caveat', 'Segoe Print', 'Bradley Hand', cursive",
+  /** Christmas edition only: the Scripture */
+  serif: "'Lora', Georgia, 'Times New Roman', serif",
 } as const;
 
 export const radii = {

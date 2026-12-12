@@ -8,7 +8,7 @@ import { christmasPalette } from '../theme/tokens';
  * untie → the bow comes loose and the ribbon slides off
  * lift  → the box tenses, light leaks round the lid, the lid pops and tumbles away
  * open  → light bursts out of the box with confetti and gold sparks
- * rise  → the word card rises out of the box, then morphs into the word screen
+ * rise  → a note rises out of the box, then morphs into the gift screen's note
  */
 
 export type UnwrapMode = 'first' | 'repeat' | 'reduced';
@@ -22,7 +22,7 @@ export interface UnwrapTiming {
   lift: number;
   open: number;
   rise: number;
-  /** When the word screen takes over */
+  /** When the gift screen takes over */
   done: number;
   /** Multiplier for the CSS animation lengths (christmas.css reads --speed) */
   speed: number;
@@ -43,9 +43,9 @@ export const UNWRAP_TIMINGS: Record<UnwrapMode, UnwrapTiming> = {
 export const UNWRAP_COPY = {
   untie: 'Untying the ribbon…',
   lift: 'Lifting the lid…',
-  open: 'This one’s for you.',
+  open: 'There’s a note inside…',
   /** Announced once to screen readers */
-  status: 'Unwrapping your Christmas word…',
+  status: 'Unwrapping your Christmas gift…',
 } as const;
 
 const SHAPES = ['strip', 'dot', 'star'] as const;

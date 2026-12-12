@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { WordMessage } from '../types/word';
+import { IS_CHRISTMAS, experience } from '../experience';
 import { renderWordImage } from '../lib/renderWordImage';
+import { renderGiftImage } from '../christmas/renderGiftImage';
 
 export type WordImage =
   | { status: 'pending'; file: null; url: null }
@@ -11,14 +13,17 @@ export type WordImage =
 const SETTLE_DELAY_MS = 1600;
 const MAX_CACHED = 4;
 
+/** Each edition has its own image; the other's renderer and assets drop out of the build. */
+const render = IS_CHRISTMAS ? renderGiftImage : renderWordImage;
+
 const PENDING: WordImage = { status: 'pending', file: null, url: null };
 const cache = new Map<string, Promise<File>>();
 
 function getWordImage(word: WordMessage): Promise<File> {
   let promise = cache.get(word.id);
   if (!promise) {
-    promise = renderWordImage(word).then(
-      (blob) => new File([blob], `a-word-found-you-${word.id}.png`, { type: 'image/png' }),
+    promise = render(word).then(
+      (blob) => new File([blob], `${experience.image.fileName}-${word.id}.png`, { type: 'image/png' }),
     );
     promise.catch(() => cache.delete(word.id));
     cache.set(word.id, promise);

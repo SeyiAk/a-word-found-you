@@ -19,11 +19,11 @@ export interface Deck {
 
 export const EMPTY_DECK: Deck = { seen: [], last: null };
 
-export function drawWord(
-  all: readonly WordMessage[],
+export function drawWord<T extends Pick<WordMessage, 'id'>>(
+  all: readonly T[],
   deck: Deck,
   random: () => number = Math.random,
-): { word: WordMessage; deck: Deck } | null {
+): { word: T; deck: Deck } | null {
   if (all.length === 0) return null;
 
   const seen = new Set(deck.seen);
