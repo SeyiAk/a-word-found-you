@@ -2,7 +2,7 @@ import { useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties }
 import type { WordMessage } from '../types/word';
 import { buildDiscoveryPlan } from '../lib/discoveryPlan';
 import { accentFor, accentStyle } from '../theme/accents';
-import { communityColors } from '../theme/tokens';
+import { experience } from '../experience';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { FloatingReferences } from './FloatingReferences';
 import { ReferenceTicker } from './ReferenceTicker';
@@ -86,7 +86,7 @@ export function DiscoveryScreen({ word, isRepeat, onComplete }: DiscoveryScreenP
       >
         <p className="sr-only" role="status">Finding your word…</p>
 
-        <p className="discovering__eyebrow" aria-hidden="true">A Word Found You</p>
+        <p className="discovering__eyebrow" aria-hidden="true">{experience.copy.eyebrow}</p>
 
         <div className="discovering__headline" aria-hidden="true">
           <span className="discovering__headline-text discovering__headline-text--wait">
@@ -115,9 +115,9 @@ export function DiscoveryScreen({ word, isRepeat, onComplete }: DiscoveryScreenP
         />
 
         <div className="discovering__dots" aria-hidden="true">
-          {communityColors.map((color, i) => (
+          {experience.palette.map((color, i) => (
             <span
-              key={color}
+              key={i}
               className="discovering__dot"
               style={{ '--c': color, '--i': i } as CSSProperties}
             />

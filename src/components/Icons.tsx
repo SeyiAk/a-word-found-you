@@ -33,6 +33,19 @@ export function RefreshIcon() {
   );
 }
 
+/** Wrapped gift with a bow (Christmas edition). */
+export function GiftIcon() {
+  return (
+    <svg {...base}>
+      <rect x="3.5" y="8" width="17" height="4.2" rx="1" />
+      <path d="M5.2 12.2V20a1 1 0 0 0 1 1h11.6a1 1 0 0 0 1-1v-7.8" />
+      <path d="M12 8v13" />
+      <path d="M12 8C10.6 5 7.2 4 7.2 6.1 7.2 7.5 9.4 8 12 8" />
+      <path d="M12 8c1.4-3 4.8-4 4.8-1.9 0 1.4-2.2 1.9-4.8 1.9" />
+    </svg>
+  );
+}
+
 export function DownloadIcon() {
   return (
     <svg {...base}>

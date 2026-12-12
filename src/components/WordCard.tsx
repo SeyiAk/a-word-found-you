@@ -1,6 +1,6 @@
 import { Fragment, ViewTransition, type CSSProperties } from 'react';
 import type { WordMessage } from '../types/word';
-import { communityColors } from '../theme/tokens';
+import { experience } from '../experience';
 
 interface WordCardProps {
   word: WordMessage;
@@ -11,7 +11,7 @@ interface WordCardProps {
  * Accent colours come from the --accent* custom properties on the screen.
  *
  * Visual hierarchy:
- * 1. Five-colour brand bar + "YOUR WORD" label
+ * 1. Five-colour palette bar + "YOUR WORD" label (edition copy)
  * 2. Title (hero — two-tone, last word in the accent)
  * 3. Divider + oversized quote mark
  * 4. Scripture
@@ -24,14 +24,14 @@ export function WordCard({ word }: WordCardProps) {
   const longestWord = Math.max(...titleWords.map((w) => w.length));
 
   return (
-    <article className="word-card" aria-label={`Your word: ${word.title}`}>
+    <article className="word-card" aria-label={`${experience.copy.word.cardLabel}: ${word.title}`}>
       <div className="word-card__bar" aria-hidden="true">
-        {communityColors.map((color, i) => (
-          <span key={color} style={{ '--c': color, '--i': i } as CSSProperties} />
+        {experience.palette.map((color, i) => (
+          <span key={i} style={{ '--c': color, '--i': i } as CSSProperties} />
         ))}
       </div>
 
-      <p className="word-card__label">Your Word</p>
+      <p className="word-card__label">{experience.copy.word.label}</p>
 
       <h1 className="word-card__title" style={{ '--longest': longestWord } as CSSProperties}>
         {titleWords.map((w, i) => (

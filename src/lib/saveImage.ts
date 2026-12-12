@@ -1,4 +1,5 @@
 import type { WordMessage } from '../types/word';
+import { experience } from '../experience';
 
 /**
  * Getting an image into the phone's photo gallery from a web page:
@@ -50,7 +51,7 @@ export async function shareImage(file: File, word: WordMessage): Promise<SaveRes
   try {
     await navigator.share({
       files: [file],
-      title: `My word for the week: ${word.title}`,
+      title: `${experience.copy.shareTitle}: ${word.title}`,
       text: `${word.title} — ${word.reference} (${word.translation})`,
     });
     return 'shared';

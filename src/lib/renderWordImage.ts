@@ -1,7 +1,9 @@
 import type { WordMessage } from '../types/word';
 import type { Accent } from '../theme/tokens';
-import { colors, communityColors, fonts } from '../theme/tokens';
+import { colors, fonts } from '../theme/tokens';
 import { accentFor } from '../theme/accents';
+import { experience, IS_CHRISTMAS } from '../experience';
+import { drawFestiveBackground } from '../christmas/festiveBackground';
 import logoUrl from '../assets/brand/covenant-culture-logo.png';
 import waveUrl from '../assets/brand/smoke-wave.jpg';
 
@@ -11,7 +13,9 @@ import waveUrl from '../assets/brand/smoke-wave.jpg';
  * screenshot so it comes out identical on every phone.
  *
  * Composition: cream ground + soft glows, smoke wave along the bottom,
- * text block centred in the middle band, logo above the wave.
+ * text block centred in the middle band, logo above the wave. The
+ * Christmas edition swaps the background for a festive one (snow, stars,
+ * red/green/gold glows); branding and palette come from experience.ts.
  */
 
 export const IMAGE_WIDTH = 1080;
@@ -33,7 +37,10 @@ const BODY = fonts.body;
 
 export async function renderWordImage(word: WordMessage, date = new Date()): Promise<Blob> {
   await loadFonts();
-  const [logo, wave] = await Promise.all([loadImage(logoUrl), loadImage(waveUrl)]);
+  const [logo, wave] = await Promise.all([
+    loadImage(logoUrl),
+    IS_CHRISTMAS ? null : loadImage(waveUrl),
+  ]);
 
   const canvas = document.createElement('canvas');
   canvas.width = W;
@@ -42,8 +49,9 @@ export async function renderWordImage(word: WordMessage, date = new Date()): Pro
   if (!ctx) throw new Error('Canvas 2D is not available');
 
   const accent = accentFor(word);
-  drawBackground(ctx, wave, accent);
-  drawText(ctx, layoutText(ctx, word, accent, weekLabel(date)));
+  if (IS_CHRISTMAS) drawFestiveBackground(ctx, W, H, accent, word.id);
+  else if (wave) drawBackground(ctx, wave, accent);
+  drawText(ctx, layoutText(ctx, word, accent, experience.image.label(date)));
 
   const logoHeight = (LOGO_WIDTH * logo.naturalHeight) / logo.naturalWidth;
   ctx.drawImage(logo, (W - LOGO_WIDTH) / 2, LOGO_CENTER_Y - logoHeight / 2, LOGO_WIDTH, logoHeight);
@@ -106,7 +114,8 @@ function blockHeight(block: Block): number {
 }
 
 /** Lays out every block at a common scale, shrinking until it fits the band. */
-function layoutText(ctx: CanvasRenderingContext2D, word: WordMessage, accent: Accent, week: string): Block[] {
+function layoutText(ctx: CanvasRenderingContext2D, word: WordMessage, accent: Accent, label: string): Block[] {
+  const { image } = experience;
   const band = BAND_BOTTOM - BAND_TOP;
   let blocks: Block[] = [];
 
@@ -120,8 +129,8 @@ function layoutText(ctx: CanvasRenderingContext2D, word: WordMessage, accent: Ac
     const title = fitTitle(ctx, word.title, 920, 3, s(176), s(100));
 
     blocks = [
-      { kind: 'tracked', text: 'A WORD FOUND YOU', font: `800 ${s(30)}px ${BODY}`, size: s(30), tracking: s(30) * 0.24, color: colors.orangeInk, gap: s(18) },
-      { kind: 'tracked', text: week.toUpperCase(), font: `700 ${s(24)}px ${BODY}`, size: s(24), tracking: s(24) * 0.16, color: colors.muted, gap: s(62) },
+      { kind: 'tracked', text: image.eyebrow, font: `800 ${s(30)}px ${BODY}`, size: s(30), tracking: s(30) * 0.24, color: image.eyebrowColor, gap: s(18) },
+      { kind: 'tracked', text: label.toUpperCase(), font: `700 ${s(24)}px ${BODY}`, size: s(24), tracking: s(24) * 0.16, color: image.labelColor, gap: s(62) },
       { kind: 'title', lines: title.lines, font: `800 ${title.size}px ${DISPLAY}`, size: title.size, lineHeight: 0.94, gap: s(46), ink: colors.ink, accent: accent.display },
       { kind: 'divider', size: 8, gap: s(52) },
       { kind: 'quote', font: `700 ${s(130)}px ${DISPLAY}`, size: s(130), color: accent.base, gap: s(14) },
@@ -183,10 +192,11 @@ function drawText(ctx: CanvasRenderingContext2D, blocks: Block[]) {
         break;
       }
       case 'divider': {
+        const { palette } = experience;
         const segment = 34;
         const gap = 10;
-        let x = cx - (communityColors.length * segment + (communityColors.length - 1) * gap) / 2;
-        for (const color of communityColors) {
+        let x = cx - (palette.length * segment + (palette.length - 1) * gap) / 2;
+        for (const color of palette) {
           ctx.fillStyle = color;
           roundRect(ctx, x, y, segment, block.size, block.size / 2);
           x += segment + gap;
@@ -295,13 +305,6 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 }
 
 /* ── Helpers ────────────────────────────────── */
-
-function weekLabel(date: Date): string {
-  const sunday = new Date(date);
-  sunday.setDate(date.getDate() - date.getDay());
-  const day = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'long' }).format(sunday);
-  return `For the week of ${day}`;
-}
 
 function rgba(hex: string, alpha: number): string {
   const n = parseInt(hex.slice(1), 16);

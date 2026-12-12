@@ -3,6 +3,7 @@ import type { WordMessage } from '../types/word';
 import type { WordImage } from '../hooks/useWordImage';
 import { canShareFile, saveImage, saveTarget, shareImage, type SaveResult } from '../lib/saveImage';
 import { Button } from './Button';
+import { experience } from '../experience';
 import { CloseIcon, DownloadIcon, ShareIcon } from './Icons';
 
 interface SaveSheetProps {
@@ -21,6 +22,7 @@ const SAVE_LABEL = {
 } as const;
 
 const FALLBACK_MESSAGE = 'Couldn’t save automatically — press and hold the image to save it.';
+const COPY = experience.copy.saveSheet;
 
 /**
  * Bottom sheet that previews the generated 9:16 image and saves it.
@@ -76,7 +78,7 @@ export function SaveSheet({ open, word, image, onClose }: SaveSheetProps) {
 
   const report = (result: SaveResult) => {
     if (result === 'cancelled') return;
-    if (result === 'shared') setMessage('Done — carry it with you this week 💛');
+    if (result === 'shared') setMessage(COPY.shared);
     else if (target === 'gallery') setMessage('Saved to Downloads — find it in your Gallery 💛');
     else setMessage('Downloaded 💛');
   };
@@ -107,7 +109,7 @@ export function SaveSheet({ open, word, image, onClose }: SaveSheetProps) {
         <div className="save-sheet__handle" aria-hidden="true" />
 
         <div className="save-sheet__header">
-          <h2 id="save-sheet-title" className="save-sheet__title">Your word for the week</h2>
+          <h2 id="save-sheet-title" className="save-sheet__title">{COPY.title}</h2>
           <button type="button" className="save-sheet__close" onClick={requestClose} aria-label="Close">
             <CloseIcon />
           </button>
@@ -118,7 +120,7 @@ export function SaveSheet({ open, word, image, onClose }: SaveSheetProps) {
             <img
               className="save-sheet__image"
               src={image.url}
-              alt={`${word.title} ${word.reference} (${word.translation}) — your word for the week, ready to save`}
+              alt={`${word.title} ${word.reference} (${word.translation}) — ${COPY.imageAlt}`}
             />
           )}
           {image.status === 'pending' && (

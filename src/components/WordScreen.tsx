@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react';
+import { ViewTransition, useRef, useState } from 'react';
 import type { WordMessage } from '../types/word';
 import { accentFor, accentStyle } from '../theme/accents';
+import { experience, IS_CHRISTMAS } from '../experience';
 import { useWordImage } from '../hooks/useWordImage';
 import { WordCard } from './WordCard';
 import { Button } from './Button';
-import { HeartIcon, RefreshIcon } from './Icons';
+import { GiftIcon, HeartIcon, RefreshIcon } from './Icons';
 import { SaveSheet } from './SaveSheet';
 
 interface WordScreenProps {
@@ -15,10 +16,13 @@ interface WordScreenProps {
 /**
  * STATE 3 — The Word screen.
  *
- * Displays the randomly selected word with action buttons:
+ * Displays the randomly selected word with action buttons (labels from the
+ * edition's copy):
  * - "Save This For Your Week" (opens the save sheet with a generated image)
  * - "Give Me Another Word" (re-rolls)
  */
+const COPY = experience.copy.word;
+
 export function WordScreen({ word, onAnotherWord }: WordScreenProps) {
   const [saveOpen, setSaveOpen] = useState(false);
   const image = useWordImage(word, saveOpen);
@@ -32,7 +36,14 @@ export function WordScreen({ word, onAnotherWord }: WordScreenProps) {
 
   return (
     <div className="screen word-screen" role="main" style={accentStyle(accentFor(word))}>
-      <WordCard word={word} />
+      {IS_CHRISTMAS ? (
+        // The card that rose out of the gift grows into this one
+        <ViewTransition name="gift-card" share="card-rise" exit="screen-exit">
+          <WordCard word={word} />
+        </ViewTransition>
+      ) : (
+        <WordCard word={word} />
+      )}
 
       <div className="word-actions">
         <Button
@@ -41,18 +52,18 @@ export function WordScreen({ word, onAnotherWord }: WordScreenProps) {
           icon={<HeartIcon />}
           onClick={() => setSaveOpen(true)}
           aria-haspopup="dialog"
-          aria-label="Save this word as an image for your week"
+          aria-label={COPY.saveLabel}
         >
-          SAVE THIS FOR YOUR WEEK
+          {COPY.save}
         </Button>
 
         <Button
           variant="secondary"
-          icon={<RefreshIcon />}
+          icon={IS_CHRISTMAS ? <GiftIcon /> : <RefreshIcon />}
           onClick={onAnotherWord}
-          aria-label="Get another random word"
+          aria-label={COPY.anotherLabel}
         >
-          GIVE ME ANOTHER WORD
+          {COPY.another}
         </Button>
       </div>
 
